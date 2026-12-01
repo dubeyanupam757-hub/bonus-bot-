@@ -203,10 +203,8 @@ function addCh(){
 
 /* start */
 call("/api/state").then(function(s){
+ if(s.off){$("pv").querySelector("h1").textContent="Bot is OFF";$("pv").querySelector("p").textContent="Please try again later.";$("pv").classList.remove("hide");$("p1").classList.add("hide");return}
  if(s.error||!s.verified){$("pv").classList.remove("hide");$("p1").classList.add("hide");return}
  chans=s.channels;drawCh();
  if(s.isAdmin)$("tabs").classList.remove("hide");
 });
-</script>
-</body>
-  </html>
