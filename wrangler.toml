@@ -1,0 +1,15 @@
+name = "bonus-bot"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "BONUS"
+class_name = "Bonus"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Bonus"]
