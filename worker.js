@@ -108,6 +108,8 @@ export class Bonus {
       if (text === '/cancel') { await S.delete('st:' + id); return this.say(id, 'Cancelled.'); }
       const st = await S.get('st:' + id);
       if (st) return this.onState(id, st, m);
+      const fc = m.forward_origin?.type === 'channel' ? m.forward_origin.chat : m.forward_from_chat;
+      if (fc) return this.say(id, `Channel: <b>${esc(fc.title)}</b>\nID: <code>${fc.id}</code>`);
       if (text.startsWith('/admin')) return this.panel(id);
       if (text.startsWith('/verifyuserdata')) {
         if (id !== this.admins[0]) return this.say(id, 'Only the owner can use this command.');
@@ -266,10 +268,15 @@ export class Bonus {
     };
     if (url === '/api/admin/channel') {
       const kind = ['public', 'private', 'request'].includes(body.kind) ? body.kind : 'public';
-      const raw = String(body.chat || '').trim();
+      let raw = String(body.chat || '').trim();
+      const lm = raw.match(/^(?:https?:\/\/)?t\.me\/([A-Za-z]\w{3,})\/?$/i);
+      if (lm) raw = '@' + lm[1];
+      else if (/t\.me\/(\+|joinchat)/i.test(raw)) return { error: 'An invite link does not contain the channel ID. Forward any post from that channel to the bot to get its ID, then paste the ID here.' };
+      else if (/^\d{6,}$/.test(raw)) raw = '-100' + raw;
+      else if (/^[A-Za-z]\w{3,}$/.test(raw)) raw = '@' + raw;
       const chat = /^-?\d+$/.test(raw) ? Number(raw) : raw;
       const r = await this.tg('getChat', { chat_id: chat });
-      if (!r.ok) return { error: 'Bot cannot see this chat. Add the bot as admin there first.' };
+      if (!r.ok) return { error: `Telegram says: ${r.description || 'unknown error'}. Check the ID/username and make sure the bot is an admin there.` };
       const link = String(body.link || '').trim() || (r.result.username ? `https://t.me/${r.result.username}` : '');
       if (!link) return { error: 'Invite link is required for private/request channels.' };
       db.channels.push({ id: rid(4), chat: r.result.id, title: r.result.title, kind, link });
@@ -285,4 +292,4 @@ export class Bonus {
     if (url === '/api/admin/expire') { if (db.codes[body.code]) db.codes[body.code].exp = true; this.save(); return { ok: true }; }
     return { error: 'not_found' };
   }
-      }
+                                                          }
