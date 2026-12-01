@@ -277,8 +277,11 @@ export class Bonus {
       const chat = /^-?\d+$/.test(raw) ? Number(raw) : raw;
       const r = await this.tg('getChat', { chat_id: chat });
       if (!r.ok) return { error: `Telegram says: ${r.description || 'unknown error'}. Check the ID/username and make sure the bot is an admin there.` };
-      const link = String(body.link || '').trim() || (r.result.username ? `https://t.me/${r.result.username}` : '');
-      if (!link) return { error: 'Invite link is required for private/request channels.' };
+      let link = String(body.link || '').trim();
+      if (kind === 'request') { // must be an invite link with "Request admin approval" ON, otherwise users join directly
+        if (!/t\.me\/(\+|joinchat\/)/i.test(link)) return { error: 'Request channels need a private invite link (t.me/+...) created with "Request admin approval" ON. Public @username links make users join directly.' };
+      } else if (!link) link = r.result.username ? `https://t.me/${r.result.username}` : '';
+      if (!link) return { error: 'Invite link is required for private channels.' };
       db.channels.push({ id: rid(4), chat: r.result.id, title: r.result.title, kind, link });
       this.save(); return { ok: true };
     }
@@ -292,4 +295,4 @@ export class Bonus {
     if (url === '/api/admin/expire') { if (db.codes[body.code]) db.codes[body.code].exp = true; this.save(); return { ok: true }; }
     return { error: 'not_found' };
   }
-                                                          }
+                                                                                }
