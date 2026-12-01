@@ -26,7 +26,8 @@ input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:
 .steps{display:flex;gap:6px;margin-bottom:12px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--acc)}
 .tag{font-size:12px;border-radius:6px;padding:2px 7px;background:var(--chat);color:var(--acc)}.tag.x{color:var(--bad)}
 .hide{display:none}
-#splash{position:fixed;inset:0;background:var(--acc);color:var(--accink);display:grid;place-items:center;z-index:50;transition:opacity .5s}
+#splash{position:fixed;inset:0;background:var(--acc);color:var(--accink);display:grid;place-items:center;z-index:50;animation:hide .5s ease 1.6s forwards}
+@keyframes hide{to{opacity:0;visibility:hidden}}
 #splash .lg{width:92px;height:92px;border-radius:26px;background:var(--accink);color:var(--acc);display:grid;place-items:center;font-size:48px;font-weight:800;margin:0 auto 12px;animation:pop .7s ease-out}
 #splash p{text-align:center;font-weight:700;margin:0;font-size:20px}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
@@ -45,6 +46,7 @@ input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:
 <div id="modal"><div class="pop"><div class="ic" id="mi"></div><h3 id="mt"></h3><p id="mp"></p><button class="btn full" onclick="closeM()">OK</button></div></div>
 
 <div class="wrap">
+<div id="dbg" class="err"></div>
 <div class="tabs hide" id="tabs"><button class="on" data-t="user">Claim</button><button data-t="adm">Admin</button></div>
 
 <section id="user">
@@ -99,6 +101,7 @@ input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:
 </div>
 
 <script>
+window.onerror=function(m,u,l){document.getElementById("dbg").textContent="Error: "+m+" (line "+l+")"};
 var tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
 var $=function(i){return document.getElementById(i)};
 var chans=[],opened={};
@@ -204,7 +207,11 @@ function addCh(){
 /* start */
 call("/api/state").then(function(s){
  if(s.off){$("pv").querySelector("h1").textContent="Bot is OFF";$("pv").querySelector("p").textContent="Please try again later.";$("pv").classList.remove("hide");$("p1").classList.add("hide");return}
- if(s.error||!s.verified){$("pv").classList.remove("hide");$("p1").classList.add("hide");return}
+ if(s.error){$("dbg").textContent="Server error: "+s.error+". Open the bot, send /start and try again.";$("p1").classList.add("hide");return}
+ if(!s.verified){$("pv").classList.remove("hide");$("p1").classList.add("hide");return}
  chans=s.channels;drawCh();
  if(s.isAdmin)$("tabs").classList.remove("hide");
 });
+</script>
+</body>
+                                                                </html>
