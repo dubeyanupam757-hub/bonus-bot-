@@ -25,7 +25,7 @@ input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:
 .err{color:var(--bad);font-size:14px;min-height:20px;margin:2px 0}
 .steps{display:flex;gap:6px;margin-bottom:12px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--acc)}
 .tag{font-size:12px;border-radius:6px;padding:2px 7px;background:var(--chat);color:var(--acc)}.tag.x{color:var(--bad)}
-.hide{display:none}
+.hide{display:none!important}
 #splash{position:fixed;inset:0;background:var(--acc);color:var(--accink);display:grid;place-items:center;z-index:50;animation:hide .5s ease 1.6s forwards}
 @keyframes hide{to{opacity:0;visibility:hidden}}
 #splash .lg{width:92px;height:92px;border-radius:26px;background:var(--accink);color:var(--acc);display:grid;place-items:center;font-size:48px;font-weight:800;margin:0 auto 12px;animation:pop .7s ease-out}
@@ -214,4 +214,4 @@ call("/api/state").then(function(s){
 });
 </script>
 </body>
-                                                                </html>
+ </html>
