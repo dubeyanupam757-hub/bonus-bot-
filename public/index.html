@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bonus Claim</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f3f6f1;--card:#fff;--ink:#14201a;--mute:#5d6b63;--line:#d9e2da;--acc:#0e9f6e;--accink:#fff;--bad:#c2410c;--chat:#e7efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1511;--card:#17211b;--ink:#eaf2ec;--mute:#93a69a;--line:#2a382f;--acc:#22c58b;--accink:#06251a;--bad:#fb923c;--chat:#1d2a22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:440px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:16px 0 8px}
+p.s{color:var(--mute);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row .t{flex:1;min-width:0}.row b{display:block;font-size:15px}.row small{color:var(--mute)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-weight:700;flex:none}
+.btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--acc);color:var(--accink)}
+.btn.sm{padding:7px 12px;font-size:13px}.btn.full{width:100%;margin-top:6px}
+.btn.done{background:var(--chat);color:var(--acc)}.btn.red{background:var(--bad);color:#fff}.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.6}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:10px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:2px 0}
+.steps{display:flex;gap:6px;margin-bottom:12px}.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--acc)}
+.tag{font-size:12px;border-radius:6px;padding:2px 7px;background:var(--chat);color:var(--acc)}.tag.x{color:var(--bad)}
+.hide{display:none}
+#splash{position:fixed;inset:0;background:var(--acc);color:var(--accink);display:grid;place-items:center;z-index:50;transition:opacity .5s}
+#splash .lg{width:92px;height:92px;border-radius:26px;background:var(--accink);color:var(--acc);display:grid;place-items:center;font-size:48px;font-weight:800;margin:0 auto 12px;animation:pop .7s ease-out}
+#splash p{text-align:center;font-weight:700;margin:0;font-size:20px}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash .lg{animation:none}}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:40;padding:20px}
+#modal.show{display:grid}
+.pop{background:var(--card);border-radius:18px;padding:24px;max-width:340px;text-align:center}
+.pop .ic{font-size:44px}.pop h3{margin:6px 0}.pop p{color:var(--mute);margin:0 0 14px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);padding:9px;border-radius:9px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--accink);font-weight:600}
+</style>
+</head>
+<body>
+<div id="splash"><div><div class="lg">₹</div><p>Bonus Bot</p></div></div>
+<div id="modal"><div class="pop"><div class="ic" id="mi"></div><h3 id="mt"></h3><p id="mp"></p><button class="btn full" onclick="closeM()">OK</button></div></div>
+
+<div class="wrap">
+<div class="tabs hide" id="tabs"><button class="on" data-t="user">Claim</button><button data-t="adm">Admin</button></div>
+
+<section id="user">
+<div class="steps"><i class="on" id="s1"></i><i id="s2"></i><i id="s3"></i></div>
+
+<div id="p1">
+<h1>Join all channels first</h1>
+<p class="s">Join all the channels below, then tap Claim.</p>
+<div class="card" id="chlist"></div>
+<div class="err" id="e1"></div>
+<button class="btn full" id="b1" onclick="claim1()">Claim</button>
+</div>
+
+<div id="p2" class="hide">
+<h1>First fill your UPI ID</h1>
+<p class="s">Your bonus will be sent to this UPI ID.</p>
+<div class="card"><input id="upi" placeholder="example@upi" autocomplete="off"><div class="err" id="e2"></div></div>
+<button class="btn full" onclick="next2()">Next</button>
+</div>
+
+<div id="p3" class="hide">
+<h1>Enter gift code</h1>
+<p class="s">Enter your gift code and tap Claim.</p>
+<div class="card"><input id="gcode" placeholder="Gift code" autocomplete="off" style="text-transform:uppercase"><div class="err" id="e3"></div></div>
+<button class="btn full" id="b3" onclick="claim3()">Claim</button>
+</div>
+
+<div id="pv" class="hide"><h1>Not verified</h1><p class="s">Go back to the bot, tap Start and share your contact to get verified.</p></div>
+</section>
+
+<section id="adm" class="hide">
+<h2>Create gift code</h2>
+<div class="card">
+<input id="ac" placeholder="Code (leave empty for auto)" style="text-transform:uppercase">
+<input id="aa" type="number" placeholder="Amount (₹)" value="5">
+<input id="au" type="number" placeholder="Max users who can claim" value="3">
+<div class="err" id="ae"></div>
+<button class="btn full" onclick="mk()">Create code</button>
+</div>
+<h2>Gift codes</h2><div class="card" id="gl"></div>
+<h2>Add channel</h2>
+<div class="card">
+<select id="ck"><option value="public">Public</option><option value="private">Private</option><option value="request">Private (join request)</option></select>
+<input id="cc" placeholder="@username or -100… chat ID" autocomplete="off">
+<input id="cl" placeholder="Invite link (required for private / request)" autocomplete="off">
+<div class="err" id="ce"></div>
+<button class="btn full" onclick="addCh()">Add channel</button>
+<p class="s" style="margin-top:10px">The bot must be an admin in every channel. For request channels, use your own invite link with "Request admin approval" on.</p>
+</div>
+<h2>Channels</h2><div class="card" id="al"></div>
+</section>
+</div>
+
+<script>
+var tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
+var $=function(i){return document.getElementById(i)};
+var chans=[],opened={};
+setTimeout(function(){$("splash").style.opacity=0;setTimeout(function(){$("splash").style.display="none"},500)},1500);
+
+function call(url,body){
+ return fetch(url,{method:"POST",headers:{"content-type":"application/json","x-init":tg?tg.initData:""},body:JSON.stringify(body||{})})
+ .then(function(r){return r.json()}).catch(function(){return {error:"network"}});
+}
+function showM(i,t,p){$("mi").textContent=i;$("mt").textContent=t;$("mp").textContent=p;$("modal").classList.add("show")}
+function closeM(){$("modal").classList.remove("show")}
+function step(n){["p1","p2","p3"].forEach(function(p,i){$(p).classList.toggle("hide",i+1!==n)});["s1","s2","s3"].forEach(function(s,i){$(s).classList.toggle("on",i<n)})}
+
+function drawCh(missing){
+ $("chlist").innerHTML="";
+ chans.forEach(function(c){
+  var r=document.createElement("div");r.className="row";
+  var bad=missing&&missing.indexOf(c.id)>-1;
+  r.innerHTML='<div class="av"></div><div class="t"><b></b><small></small></div>';
+  r.querySelector(".av").textContent=(c.title||"?")[0];
+  r.querySelector("b").textContent=c.title;
+  r.querySelector("small").textContent=bad?"Not joined yet":"Join channel";
+  if(bad)r.querySelector("small").style.color="var(--bad)";
+  var b=document.createElement("button");b.className="btn sm"+(opened[c.id]?" done":"");
+  b.textContent=opened[c.id]?"Opened ✓":"Join";
+  b.onclick=function(){
+   opened[c.id]=1;
+   if(tg&&/^https:\/\/t\.me\//.test(c.link))tg.openTelegramLink(c.link);else if(tg)tg.openLink(c.link);else window.open(c.link);
+   drawCh(missing);
+  };
+  r.appendChild(b);$("chlist").appendChild(r);
+ });
+}
+
+function claim1(){
+ $("b1").disabled=true;$("e1").textContent="";
+ call("/api/check").then(function(r){
+  $("b1").disabled=false;
+  if(r.status==="missing"){$("e1").textContent="Please join all channels first ("+r.missing.length+" left).";drawCh(r.missing);return}
+  if(r.status==="ok")step(2);else $("e1").textContent="Something went wrong. Try again.";
+ });
+}
+function next2(){
+ var v=$("upi").value.trim();
+ if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v)){$("e2").textContent="Enter a valid UPI ID (like name@upi).";return}
+ $("e2").textContent="";step(3);
+}
+function claim3(){
+ var code=$("gcode").value.trim();
+ if(!code){$("e3").textContent="Enter your gift code.";return}
+ $("b3").disabled=true;$("e3").textContent="";
+ call("/api/claim",{upi:$("upi").value.trim(),code:code}).then(function(r){
+  $("b3").disabled=false;
+  if(r.status==="ok")showM("✅","Successfully Claimed ₹"+r.amt,"Payment has been credited to your account. Check your account.");
+  else if(r.status==="gone")showM("😔","Gift Code Is Already Claimed","Better Luck Next Time");
+  else if(r.status==="invalid")$("e3").textContent="Invalid gift code.";
+  else if(r.status==="bad_upi"){step(2);$("e2").textContent="Enter a valid UPI ID."}
+  else if(r.status==="missing"){step(1);drawCh(r.missing);$("e1").textContent="Please join all channels first."}
+  else $("e3").textContent="Something went wrong. Try again.";
+ });
+}
+
+/* admin */
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
+ $("user").classList.toggle("hide",b.dataset.t!=="user");$("adm").classList.toggle("hide",b.dataset.t!=="adm");
+ if(b.dataset.t==="adm")loadAdm();
+}});
+function loadAdm(){
+ call("/api/admin").then(function(d){
+  if(!d.codes)return;
+  $("gl").innerHTML=d.codes.length?"":"<small>No codes yet.</small>";
+  d.codes.forEach(function(g){
+   var r=document.createElement("div");r.className="row";
+   r.innerHTML='<div class="t"><b></b><small></small></div>';
+   r.querySelector("b").textContent=g.code+" ";
+   var t=document.createElement("span");t.className="tag"+(g.exp?" x":"");t.textContent=g.exp?"expired":"active";r.querySelector("b").appendChild(t);
+   r.querySelector("small").textContent="₹"+g.amt+" · "+g.used+"/"+g.max+" users";
+   if(!g.exp){var b=document.createElement("button");b.className="btn sm red";b.textContent="Expire";b.onclick=function(){call("/api/admin/expire",{code:g.code}).then(loadAdm)};r.appendChild(b)}
+   $("gl").appendChild(r);
+  });
+  $("al").innerHTML=d.channels.length?"":"<small>No channels yet.</small>";
+  d.channels.forEach(function(c){
+   var r=document.createElement("div");r.className="row";
+   r.innerHTML='<div class="t"><b></b><small></small></div>';
+   r.querySelector("b").textContent=c.title;r.querySelector("small").textContent=c.kind;
+   var b=document.createElement("button");b.className="btn sm ghost";b.textContent="Remove";b.onclick=function(){call("/api/admin/channel/del",{id:c.id}).then(loadAdm)};r.appendChild(b);
+   $("al").appendChild(r);
+  });
+ });
+}
+function mk(){
+ call("/api/admin/code",{code:$("ac").value,amt:$("aa").value,max:$("au").value}).then(function(r){
+  $("ae").textContent=r.error||"";if(r.ok){$("ac").value="";loadAdm();showM("🎁","Code created",r.code)}
+ });
+}
+function addCh(){
+ call("/api/admin/channel",{kind:$("ck").value,chat:$("cc").value,link:$("cl").value}).then(function(r){
+  $("ce").textContent=r.error||"";if(r.ok){$("cc").value="";$("cl").value="";loadAdm()}
+ });
+}
+
+/* start */
+call("/api/state").then(function(s){
+ if(s.error||!s.verified){$("pv").classList.remove("hide");$("p1").classList.add("hide");return}
+ chans=s.channels;drawCh();
+ if(s.isAdmin)$("tabs").classList.remove("hide");
+});
+</script>
+</body>
+  </html>
